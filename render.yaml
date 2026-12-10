@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: somarise-api
+    runtime: python
+    plan: free
+    region: virginia
+    repo: https://github.com/t-mwau/finalproject-1
+    branch: main
+    rootDir: backend/
+    buildCommand: pip install -r requirements.txt
+    startCommand: python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: somarise-db
+          property: connectionString
+
+databases:
+  - name: somarise-db
+    databaseName: somarise_db
+    user: somarise_db_user
+    plan: free
+    region: virginia
+    postgresMajorVersion: 18
