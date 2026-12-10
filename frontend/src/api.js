@@ -4,6 +4,8 @@ const API_BASE = (
   (import.meta.env.DEV ? "http://127.0.0.1:8000/api" : "")
 ).replace(/\/$/, "");
 
+let csrfToken = "";
+
 function csrfCookie() {
   const token = document.cookie
     .split("; ")
@@ -31,7 +33,8 @@ async function request(path, { method = "GET", body } = {}) {
   }
   const headers = { Accept: "application/json" };
   if (body !== undefined) headers["Content-Type"] = "application/json";
-  if (method !== "GET" && csrfCookie()) headers["X-CSRFToken"] = csrfCookie();
+  const token = csrfToken || csrfCookie();
+  if (method !== "GET" && token) headers["X-CSRFToken"] = token;
 
   const response = await fetch(`${API_BASE}${path}`, {
     method,
@@ -53,7 +56,8 @@ async function request(path, { method = "GET", body } = {}) {
 }
 
 async function prepareCsrf() {
-  await request("/csrf/");
+  const data = await request("/csrf/");
+  csrfToken = data?.csrfToken || csrfCookie();
 }
 
 export const api = {

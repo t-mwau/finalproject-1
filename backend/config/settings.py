@@ -47,7 +47,10 @@ CSRF_COOKIE_SECURE = os.environ.get(
     "DJANGO_CSRF_COOKIE_SECURE",
     str(not DEBUG),
 ).lower() == "true"
-SESSION_COOKIE_SAMESITE = os.environ.get("DJANGO_SESSION_COOKIE_SAMESITE", "Lax")
+SESSION_COOKIE_SAMESITE = os.environ.get(
+    "DJANGO_SESSION_COOKIE_SAMESITE",
+    "Lax" if DEBUG else "None",
+)
 CSRF_COOKIE_SAMESITE = os.environ.get(
     "DJANGO_CSRF_COOKIE_SAMESITE",
     SESSION_COOKIE_SAMESITE,
@@ -93,10 +96,9 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
-    
-    'corsheaders.middleware.CorsMiddleware',
     
     
     'django.middleware.common.CommonMiddleware',
@@ -224,7 +226,7 @@ CORS_ALLOWED_ORIGINS = [
     origin.strip()
     for origin in os.environ.get(
         "CORS_ALLOWED_ORIGINS",
-        "http://localhost:5173,http://127.0.0.1:5173",
+        "https://somarise.vercel.app,http://localhost:5173,http://127.0.0.1:5173",
     ).split(",")
     if origin.strip()
 ]
@@ -233,7 +235,7 @@ CSRF_TRUSTED_ORIGINS = [
     origin.strip()
     for origin in os.environ.get(
         "CSRF_TRUSTED_ORIGINS",
-        "http://localhost:5173,http://127.0.0.1:5173",
+        "https://somarise.vercel.app,http://localhost:5173,http://127.0.0.1:5173",
     ).split(",")
     if origin.strip()
 ]
